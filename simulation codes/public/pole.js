@@ -201,26 +201,18 @@ function createRainField() {
 
 createRainField();
 
-let audioContext = null;
-let sirenTone = null;
-let sirenGain = null;
-let sirenInterval = null;
+let sirenAudio = null;
+let sirenPlaybackFailed = false;
 let userAudioEnabled = false;
 
 function ensureAudio() {
-  if (!audioContext) {
-    const AudioCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtor) return;
-    audioContext = new AudioCtor();
-    sirenGain = audioContext.createGain();
-    sirenGain.gain.value = 0.0;
-    sirenGain.connect(audioContext.destination);
+  if (!sirenAudio) {
+    sirenAudio = new Audio('/siren.m4a');
+    sirenAudio.loop = true;
+    sirenAudio.volume = 1;
   }
 
-  if (audioContext.state === 'suspended') {
-    audioContext.resume();
-  }
-
+  sirenPlaybackFailed = false;
   userAudioEnabled = true;
   tapOverlay.classList.add('hidden');
 }
@@ -230,37 +222,19 @@ tapOverlay.addEventListener('pointerdown', ensureAudio);
 document.body.addEventListener('pointerdown', ensureAudio);
 
 function startSiren() {
-  if (!audioContext || !sirenGain || !userAudioEnabled) return;
-  if (sirenTone) return;
-  sirenTone = audioContext.createOscillator();
-  sirenTone.type = 'sawtooth';
-  sirenTone.frequency.value = 580;
-  sirenGain.gain.setValueAtTime(0.0, audioContext.currentTime);
-  sirenGain.gain.linearRampToValueAtTime(0.04, audioContext.currentTime + 0.1);
-  const oscillator = sirenTone;
-  oscillator.connect(sirenGain);
-  oscillator.start();
-
-  sirenInterval = setInterval(() => {
-    const nextFreq = 420 + Math.random() * 250;
-    oscillator.frequency.setTargetAtTime(nextFreq, audioContext.currentTime, 0.18);
-  }, 260);
+  if (!sirenAudio || sirenPlaybackFailed || !userAudioEnabled || !sirenAudio.paused) return;
+  sirenAudio.play().catch((error) => {
+    if (error.name !== 'AbortError') {
+      sirenPlaybackFailed = true;
+      console.error('Unable to play siren audio:', error);
+    }
+  });
 }
 
 function stopSiren() {
-  if (sirenTone) {
-    const oscillator = sirenTone;
-    sirenTone = null;
-    sirenGain.gain.cancelScheduledValues(audioContext.currentTime);
-    sirenGain.gain.setTargetAtTime(0.0, audioContext.currentTime, 0.15);
-    setTimeout(() => {
-      oscillator.stop();
-      oscillator.disconnect();
-    }, 220);
-  }
-  if (sirenInterval) {
-    clearInterval(sirenInterval);
-    sirenInterval = null;
+  if (sirenAudio) {
+    sirenAudio.pause();
+    sirenAudio.currentTime = 0;
   }
 }
 

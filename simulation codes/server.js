@@ -134,6 +134,10 @@ function emitPacket() {
   broadcast(packet);
 }
 
+app.get('/siren.m4a', (req, res) => {
+  res.type('audio/mp4').sendFile(path.join(__dirname, 'siren.m4a'));
+});
+
 app.use(express.static(publicDir));
 
 app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));

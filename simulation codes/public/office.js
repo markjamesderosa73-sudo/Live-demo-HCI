@@ -21,9 +21,8 @@ let autoCycleEnabled = false;
 let started = false;
 let packetPulse = false;
 let wakeLockSentinel = null;
-let audioContext = null;
-let sirenGain = null;
-let sirenOscillator = null;
+let sirenAudio = null;
+let sirenPlaybackFailed = false;
 let touchStartX = 0;
 let touchStartY = 0;
 let lastPacketAt = 0;
@@ -37,42 +36,29 @@ function setConnectionStatus(connected) {
 }
 
 function ensureAudio() {
-  if (!audioContext) {
-    const AudioCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtor) return;
-    audioContext = new AudioCtor();
-    sirenGain = audioContext.createGain();
-    sirenGain.gain.value = 0.0;
-    sirenGain.connect(audioContext.destination);
+  if (!sirenAudio) {
+    sirenAudio = new Audio('/siren.m4a');
+    sirenAudio.loop = true;
+    sirenAudio.volume = 1;
   }
-  if (audioContext.state === 'suspended') {
-    audioContext.resume();
-  }
+
+  sirenPlaybackFailed = false;
 }
 
 function playSirenTone() {
-  if (!audioContext || !sirenGain) return;
-  if (!sirenOscillator) {
-    sirenOscillator = audioContext.createOscillator();
-    sirenOscillator.type = 'sawtooth';
-    sirenOscillator.frequency.value = 460;
-    sirenOscillator.connect(sirenGain);
-    sirenOscillator.start();
-  }
-  sirenGain.gain.cancelScheduledValues(audioContext.currentTime);
-  sirenGain.gain.setTargetAtTime(0.03, audioContext.currentTime, 0.1);
+  if (!sirenAudio || sirenPlaybackFailed || !sirenAudio.paused) return;
+  sirenAudio.play().catch((error) => {
+    if (error.name !== 'AbortError') {
+      sirenPlaybackFailed = true;
+      console.error('Unable to play siren audio:', error);
+    }
+  });
 }
 
 function stopSirenTone() {
-  if (!sirenOscillator || !sirenGain || !audioContext) return;
-  const oscillator = sirenOscillator;
-  sirenOscillator = null;
-  sirenGain.gain.cancelScheduledValues(audioContext.currentTime);
-  sirenGain.gain.setTargetAtTime(0.0, audioContext.currentTime, 0.12);
-  setTimeout(() => {
-    oscillator.stop();
-    oscillator.disconnect();
-  }, 140);
+  if (!sirenAudio) return;
+  sirenAudio.pause();
+  sirenAudio.currentTime = 0;
 }
 
 function requestWakeLock() {
@@ -131,10 +117,8 @@ function render() {
     const intensity = (Math.sin(Date.now() / 200) + 1) * 0.5;
     if (intensity > 0.4) {
       navigator.vibrate?.([100, 50, 120]);
-      playSirenTone();
-    } else {
-      stopSirenTone();
     }
+    playSirenTone();
   } else {
     stopSirenTone();
   }

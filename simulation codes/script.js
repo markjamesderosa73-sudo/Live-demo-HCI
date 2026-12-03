@@ -163,10 +163,9 @@ let camEndPos = new THREE.Vector3();
 let camStartLookAt = new THREE.Vector3();
 let camEndLookAt = new THREE.Vector3();
 
-// Audio Synthesizer (Web Audio API)
+// Audio playback and Web Audio effects
 let audioCtx = null;
-let sirenOscillator = null;
-let sirenGain = null;
+let sirenAudio = null;
 let isSirenSoundPlaying = false;
 let sirenTestTimeout = null;
 
@@ -2854,55 +2853,28 @@ function playSirenAlarmTest(durationMs = 4000) {
 }
 
 function startSirenSound() {
-  initAudioContext();
-  if (!audioCtx || isSirenSoundPlaying || !SIM_CONFIG.sirenAudioEnabled) return;
+  if (isSirenSoundPlaying || !SIM_CONFIG.sirenAudioEnabled) return;
 
-  try {
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
+  if (!sirenAudio) {
+    sirenAudio = new Audio("./siren.m4a");
+    sirenAudio.loop = true;
+    sirenAudio.volume = 1;
+  }
+
+  isSirenSoundPlaying = true;
+  sirenAudio.play().catch((error) => {
+    isSirenSoundPlaying = false;
+    if (error.name !== "AbortError") {
+      console.error("Unable to play siren audio:", error);
     }
-
-    sirenOscillator = audioCtx.createOscillator();
-    sirenGain = audioCtx.createGain();
-
-    sirenOscillator.type = "sawtooth";
-    sirenOscillator.frequency.setValueAtTime(450, audioCtx.currentTime);
-
-    const lfo = audioCtx.createOscillator();
-    lfo.type = "sine";
-    lfo.frequency.setValueAtTime(0.4, audioCtx.currentTime);
-
-    const lfoGain = audioCtx.createGain();
-    lfoGain.gain.setValueAtTime(250, audioCtx.currentTime);
-
-    lfo.connect(sirenOscillator.frequency);
-
-    sirenGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-
-    sirenOscillator.connect(sirenGain);
-    sirenGain.connect(audioCtx.destination);
-
-    sirenOscillator.start();
-    lfo.start();
-    isSirenSoundPlaying = true;
-  } catch (e) {}
+  });
 }
 
 function stopSirenSound() {
-  if (isSirenSoundPlaying && sirenGain && audioCtx) {
-    try {
-      sirenGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
-      setTimeout(() => {
-        if (sirenOscillator) {
-          sirenOscillator.stop();
-          sirenOscillator.disconnect();
-          sirenOscillator = null;
-        }
-        isSirenSoundPlaying = false;
-      }, 350);
-    } catch (e) {
-      isSirenSoundPlaying = false;
-    }
+  if (sirenAudio && isSirenSoundPlaying) {
+    sirenAudio.pause();
+    sirenAudio.currentTime = 0;
+    isSirenSoundPlaying = false;
   }
 }
 
