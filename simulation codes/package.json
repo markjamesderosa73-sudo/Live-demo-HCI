@@ -1,0 +1,15 @@
+{
+  "name": "river-monitor-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Split river monitoring simulation with synced pole, office, and control displays.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode-terminal": "^0.12.0",
+    "three": "^0.128.0",
+    "ws": "^8.18.0"
+  }
+}

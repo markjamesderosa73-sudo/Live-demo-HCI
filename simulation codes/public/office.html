@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0b1119" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Office Display | River Monitor</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/office.css" />
+    <script src="/shared/ws-client.js"></script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <canvas id="office-canvas" aria-label="Office monitor display"></canvas>
+      <div id="connection-indicator"><span class="dot"></span><span>LIVE</span></div>
+    </div>
+    <div id="tap-overlay" class="visible">Tap to start</div>
+    <script src="/office-screen.js"></script>
+    <script src="/office.js"></script>
+  </body>
+</html>

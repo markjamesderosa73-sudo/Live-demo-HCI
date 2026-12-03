@@ -1,0 +1,14 @@
+{
+  "name": "Labo River Monitor",
+  "short_name": "River Monitor",
+  "description": "Three-screen hydrology demo for river monitoring and weather control.",
+  "start_url": "/office",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07090d",
+  "theme_color": "#0b1119",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

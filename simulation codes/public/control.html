@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#071018" />
+    <title>Weather Controller | River Monitor</title>
+    <link rel="stylesheet" href="/control.css" />
+    <script src="/shared/ws-client.js"></script>
+  </head>
+  <body>
+    <div class="controller-shell">
+      <header class="header-row">
+        <div>
+          <div class="eyebrow">Weather controller</div>
+          <h1>River forecast</h1>
+        </div>
+        <div id="connection-indicator"><span class="dot"></span><span>LIVE</span></div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-title">Scenario</div>
+        <div class="scenario-grid">
+          <button class="scenario-button active" data-scenario="normal">Calm</button>
+          <button class="scenario-button" data-scenario="monsoon">Monsoon</button>
+          <button class="scenario-button" data-scenario="storm">Typhoon</button>
+          <button class="scenario-button" data-scenario="flashflood">Flash flood</button>
+        </div>
+      </section>
+
+      <section class="panel rain-panel">
+        <div class="panel-title">Rainfall intensity</div>
+        <div class="slider-wrap">
+          <label>Upstream <span class="value" id="rain-0-value">38 mm/h</span></label>
+          <input id="rain-0" type="range" min="0" max="100" value="38" />
+        </div>
+        <div class="slider-wrap">
+          <label>Midstream <span class="value" id="rain-1-value">16 mm/h</span></label>
+          <input id="rain-1" type="range" min="0" max="100" value="16" />
+        </div>
+        <div class="slider-wrap">
+          <label>Downstream <span class="value" id="rain-2-value">6 mm/h</span></label>
+          <input id="rain-2" type="range" min="0" max="100" value="6" />
+        </div>
+      </section>
+
+      <section class="panel time-panel">
+        <div class="panel-title">Time warp</div>
+        <div class="time-grid">
+          <button class="time-button active" data-time-scale="1">1x</button>
+          <button class="time-button" data-time-scale="5">5x</button>
+          <button class="time-button" data-time-scale="15">15x</button>
+          <button class="time-button" data-time-scale="60">60x</button>
+        </div>
+      </section>
+
+      <section class="panel alarm-panel">
+        <button id="manual-alarm-toggle" class="alarm-button">Test alarm</button>
+      </section>
+
+      <section class="panel readout-panel">
+        <div class="panel-title">Live basin</div>
+        <div class="readout-grid">
+          <div><span>Upstream</span><strong id="level-up">3.20 m</strong></div>
+          <div><span>Midstream</span><strong id="level-mid">2.30 m</strong></div>
+          <div><span>Downstream</span><strong id="level-down">1.25 m</strong></div>
+          <div><span>Max alert</span><strong id="max-alert">ALERT</strong></div>
+          <div><span>ETA</span><strong id="eta-value">2h 11m</strong></div>
+          <div><span>Packets</span><strong id="packet-value">0</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <script src="/control.js"></script>
+  </body>
+</html>

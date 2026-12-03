@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07090d">
+  <meta name="description" content="An interactive, simulated 3D river monitoring and early warning demonstration for the Labo River Basin.">
+  <title>PDRRMO River Monitoring | 3D Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@108,400;108,500;108,600;108,700;118,600;118,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="./node_modules/three/build/three.min.js"></script>
+  <script src="./node_modules/three/examples/js/controls/OrbitControls.js"></script>
+  <script src="./node_modules/three/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to controls</a>
+  <div id="app" data-mode="journey">
+    <div id="canvas-container" aria-label="Interactive simulated 3D river basin"></div>
+    <div id="renderer-warning" class="glass-panel renderer-warning" role="status" hidden>
+      <div>
+        <strong id="renderer-warning-title">Illustrated scene mode</strong>
+        <p id="renderer-warning-copy">This browser has WebGL disabled. The interactive illustrated river view is active; enable hardware acceleration and reload for full 3D.</p>
+      </div>
+      <button id="renderer-retry" class="secondary-button" type="button">Retry 3D</button>
+    </div>
+    <svg id="scene-leaders" aria-hidden="true"><line id="leader-up"></line><line id="leader-mid"></line><line id="leader-down"></line><line id="leader-office"></line></svg>
+    <div id="scene-labels" aria-label="3D scene locations"></div>
+
+    <header id="top-nav">
+      <a class="brand" href="#" aria-label="PDRRMO river monitoring home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M4 20c4-5 8-5 12 0s8 5 12 0M4 26c4-5 8-5 12 0s8 5 12 0M16 3 8 15h16L16 3Z"/></svg>
+        </span>
+        <span class="brand-copy">
+          <span class="eyebrow">LABO RIVER BASIN <span class="brand-dot"></span> FIELD SIMULATION</span>
+          <strong>PDRRMO <span>River Monitor</span></strong>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Simulation views">
+        <button class="mode-tab active" role="tab" aria-selected="true" data-mode-target="journey">Journey</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode-target="explore">Explore</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode-target="network">Network</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode-target="dashboard">Dashboard</button>
+      </nav>
+
+      <div class="top-tools">
+        <div id="overall-status-banner" class="status-normal status-compact">
+          <span class="pulse-dot"></span>
+          <span class="status-label">BASIN</span>
+          <span id="overall-alert-text" class="status-value">NORMAL</span>
+        </div>
+        <button class="tool-button primary-button" id="guide-open" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6V4Z"/></svg><span>Guided presentation</span>
+        </button>
+        <button class="tool-button" id="view-options" type="button" aria-label="Open view options" title="View options">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.7"/><circle cx="13" cy="10" r="1.7"/><circle cx="9" cy="15" r="1.7"/></svg><span>View</span>
+        </button>
+        <button class="tool-button icon-button" id="settings-open" type="button" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.2 2.8h3.6l.5 2a5.8 5.8 0 0 1 1.2.7l2-.5 1.8 3.1-1.5 1.4v1.4l1.5 1.4-1.8 3.1-2-.5a5.8 5.8 0 0 1-1.2.7l-.5 2H8.2l-.5-2a5.8 5.8 0 0 1-1.2-.7l-2 .5-1.8-3.1 1.5-1.4v-1.4L2.7 8.1l1.8-3.1 2 .5a5.8 5.8 0 0 1 1.2-.7l.5-2Z"/><circle cx="10" cy="10" r="2.4"/></svg>
+        </button>
+        <button class="tool-button icon-button" id="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <aside id="prediction-panel" class="glass-panel mode-panel journey-panel" data-mode-panel="journey" aria-label="Journey stage details">
+        <div class="panel-topline">
+          <div>
+            <span class="eyebrow" id="stage-counter">STAGE 1 OF 8 <span class="sim-tag">SIMULATED</span></span>
+            <h1 id="stage-title">Rainfall at upstream</h1>
+          </div>
+          <div class="stage-actions"><span id="stage-zone-dot" class="zone-indicator normal"></span><button id="details-toggle" class="secondary-button details-toggle" type="button" aria-expanded="false">Details</button></div>
+        </div>
+        <p id="stage-description" class="stage-copy">Rain begins over the upstream catchment. The station measures rainfall and watches the river level respond.</p>
+        <div class="stage-explainer">
+          <span class="eyebrow">WHY IT MATTERS</span>
+          <p id="stage-why">Local measurements show where runoff is entering the river system first.</p>
+        </div>
+        <div class="stage-note"><span class="note-mark">i</span><p id="stage-note">Illustrative scenario values only; not an operational forecast.</p></div>
+
+        <div class="prediction-stats-grid">
+          <div class="stat-box primary">
+            <span class="stat-caption">TIME UNTIL DOWNSTREAM RISE <span class="sim-tag">SIMULATED</span></span>
+            <div class="countdown-display"><span id="pred-hours" class="time-digit">--</span><span class="time-unit">h</span><span id="pred-mins" class="time-digit">--</span><span class="time-unit">m</span></div>
+            <span id="pred-eta-clock" class="stat-sub">Calculating propagation...</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-caption">PROJECTED DOWNSTREAM PEAK <span class="sim-tag">SIMULATED</span></span>
+            <div class="number-display"><span id="pred-peak-level" class="big-num">1.40</span><span class="unit">m</span></div>
+            <span id="pred-peak-trend" class="stat-sub trend-stable">Stable baseflow</span>
+          </div>
+        </div>
+
+        <div class="prediction-timeline">
+          <div class="timeline-label"><span>Wave celerity</span><span id="wave-speed-val" class="mono">4.2 km/h</span></div>
+          <div class="timeline-bar-bg"><div id="flood-wave-progress" class="timeline-bar-fill" style="width:15%"></div><span class="marker m-up">UP</span><span class="marker m-mid">MID</span><span class="marker m-down">DOWN</span></div>
+          <div class="timeline-footer"><span>Upstream</span><span>16.0 km reach</span><span id="downstream-target-label">Risk: Low</span></div>
+        </div>
+
+        <div class="telemetry-card">
+          <div class="section-heading"><span class="eyebrow">THREE STATION READOUT <span class="sim-tag">SIMULATED</span></span><span class="packet-rx-badge" id="packet-blinker">● RX LIVE</span></div>
+          <div class="station-grid">
+            <article class="station-row" id="stn-card-0">
+              <header class="station-meta"><span class="stn-tag">01 / UPSTREAM</span><span class="stn-zone-badge normal" id="up-zone-badge">NORMAL</span></header>
+              <div class="stn-metrics">
+                <div class="metric"><span class="lbl">Rain</span><strong id="up-rain-val">38.0</strong><small>mm/h</small></div>
+                <div class="metric"><span class="lbl">Level</span><strong id="up-lvl-val">3.20</strong><small>m</small></div>
+                <div class="metric"><span class="lbl">Flow</span><strong id="up-flow-val">1.45</strong><small>m/s</small></div>
+              </div><div class="mini-level-bar"><div id="up-level-fill" class="fill normal" style="width:28%"></div></div>
+            </article>
+            <article class="station-row" id="stn-card-1">
+              <header class="station-meta"><span class="stn-tag">02 / MIDSTREAM</span><span class="stn-zone-badge normal" id="mid-zone-badge">NORMAL</span></header>
+              <div class="stn-metrics">
+                <div class="metric"><span class="lbl">Rain</span><strong id="mid-rain-val">14.0</strong><small>mm/h</small></div>
+                <div class="metric"><span class="lbl">Level</span><strong id="mid-lvl-val">2.30</strong><small>m</small></div>
+                <div class="metric"><span class="lbl">Flow</span><strong id="mid-flow-val">0.80</strong><small>m/s</small></div>
+              </div><div class="mini-level-bar"><div id="mid-level-fill" class="fill normal" style="width:28%"></div></div>
+            </article>
+            <article class="station-row" id="stn-card-2">
+              <header class="station-meta"><span class="stn-tag">03 / DOWNSTREAM</span><span class="stn-zone-badge normal" id="down-zone-badge">NORMAL</span></header>
+              <div class="stn-metrics">
+                <div class="metric"><span class="lbl">Rain</span><strong id="down-rain-val">4.0</strong><small>mm/h</small></div>
+                <div class="metric"><span class="lbl">Level</span><strong id="down-lvl-val">1.25</strong><small>m</small></div>
+                <div class="metric"><span class="lbl">Flow</span><strong id="down-flow-val">0.35</strong><small>m/s</small></div>
+              </div><div class="mini-level-bar"><div id="down-level-fill" class="fill normal" style="width:28%"></div></div>
+            </article>
+          </div>
+          <p class="fine-print">All changing readings and the river response shown here are simulated for demonstration.</p>
+        </div>
+      </aside>
+
+      <section id="explore-panel" class="glass-panel mode-panel explore-panel" data-mode-panel="explore" aria-label="Explore the model">
+        <div class="panel-heading"><span class="eyebrow">MODEL EXPLORER</span><h2>Explore the system</h2><p>Select a station or component to focus the camera and inspect its role.</p></div>
+        <div class="explore-list">
+          <button class="explore-item" data-inspect="upstream"><span class="explore-index">01</span><span><strong>Upstream station</strong><small>Rain gauge · staff gauge · LoRa node</small></span><span class="explore-level mono" id="nav-badge-up">3.2m</span></button>
+          <button class="explore-item" data-inspect="midstream"><span class="explore-index">02</span><span><strong>Midstream station</strong><small>Transition reach · river sensor</small></span><span class="explore-level mono" id="nav-badge-mid">2.3m</span></button>
+          <button class="explore-item" data-inspect="downstream"><span class="explore-index">03</span><span><strong>Downstream station</strong><small>Settlement gauge · alert threshold</small></span><span class="explore-level mono" id="nav-badge-down">1.2m</span></button>
+          <button class="explore-item" data-inspect="office"><span class="explore-index">04</span><span><strong>Office receiver</strong><small>LCD · channel knob · warning beacon</small></span><span class="explore-arrow">↗</span></button>
+        </div>
+        <div class="explore-tools">
+          <span class="eyebrow">MODEL VIEW</span>
+          <div class="segmented-control" role="radiogroup" aria-label="Model display mode">
+            <button type="button" class="view-mode active" role="radio" aria-checked="true" data-view="solid">Solid</button>
+            <button type="button" class="view-mode" role="radio" aria-checked="false" data-view="xray">X-ray</button>
+            <button type="button" class="view-mode" role="radio" aria-checked="false" data-view="cutaway">Cutaway</button>
+          </div>
+          <label class="switch-row"><span>Pull apart components</span><input type="checkbox" id="exploded-toggle"><span class="slider-toggle"></span></label>
+          <button id="reset-camera" class="secondary-button" type="button">Reset camera</button>
+        </div>
+        <div id="office-interactive-deck" class="device-deck deck-hidden">
+          <div class="deck-title-bar"><div><span class="eyebrow">OFFICE RECEIVER</span><strong>Device controls</strong></div><div class="deck-views">
+            <button id="deck-view-screen" class="deck-btn active" type="button">Screen</button><button id="deck-view-desk" class="deck-btn" type="button">Desk</button><button id="deck-view-orbit" class="deck-btn" type="button">Orbit</button>
+          </div><button id="close-deck-btn" type="button" aria-label="Hide device controls">×</button></div>
+          <div class="deck-controls-row">
+            <div class="deck-control-group"><label>CHANNEL SELECTOR · CLICK THE 3D KNOB</label><div class="channel-buttons">
+              <button class="ch-btn active" data-ch="0" type="button">Tri-view</button><button class="ch-btn" data-ch="1" type="button">Upstream</button><button class="ch-btn" data-ch="2" type="button">Midstream</button><button class="ch-btn" data-ch="3" type="button">Downstream</button><button class="ch-btn" data-ch="4" type="button">Prediction</button>
+            </div></div>
+            <div class="deck-control-group"><label>DEVICE ACTIONS</label><div class="action-buttons">
+              <button id="deck-knob-turn-btn" class="secondary-button" type="button">Turn knob</button><button id="deck-beacon-test-btn" class="secondary-button" type="button">Test beacon & siren</button><button id="deck-ping-rf-btn" class="secondary-button" type="button">Send LoRa ping</button>
+            </div></div>
+          </div>
+          <p class="deck-hint">The 3D knob changes channels, the beacon tests the alert sound, and the LCD can be clicked to advance its display.</p>
+        </div>
+      </section>
+
+      <section id="network-panel" class="glass-panel mode-panel network-panel" data-mode-panel="network" aria-label="LoRa network">
+        <div class="panel-heading"><span class="eyebrow">NETWORK <span class="sim-tag">SIMULATED</span></span><h2>Direct LoRa telemetry</h2><p>Three river stations report to the office receiver over a modeled radio link.</p></div>
+        <div class="network-summary">
+          <div><span class="eyebrow">PROTOCOL</span><strong>LoRa point-to-multipoint</strong></div>
+          <div><span class="eyebrow">FREQUENCY</span><strong class="mono">915 MHz</strong></div>
+          <div><span class="eyebrow">AVERAGE RSSI</span><strong class="mono" id="rssi-val">-72 dBm</strong></div>
+          <div><span class="eyebrow">PACKETS SENT</span><strong class="mono" id="packets-count-val">0</strong></div>
+        </div>
+        <p class="network-promise"><span class="status-dot normal"></span>No cellular or Wi-Fi required</p>
+        <div class="switch-list">
+          <label class="switch-row"><span><strong>Packet movement</strong><small>Show simulated LoRa packets moving to the receiver</small></span><input type="checkbox" id="toggle-packets" checked><span class="slider-toggle"></span></label>
+          <label class="switch-row"><span><strong>Rain particles</strong><small>Show simulated rainfall in the scene</small></span><input type="checkbox" id="toggle-rain-particles" checked><span class="slider-toggle"></span></label>
+          <label class="switch-row"><span><strong>Siren audio</strong><small>Play sound when warning thresholds are active</small></span><input type="checkbox" id="toggle-siren" checked><span class="slider-toggle"></span></label>
+        </div>
+        <div id="lora-log-container" class="packet-log">
+          <div class="log-header"><span class="eyebrow">PACKET SNIFFER</span><button id="clear-log-btn" class="text-button" type="button">Clear log</button></div>
+          <div id="lora-log-stream" class="log-stream" role="log" aria-live="polite">
+            <div class="log-line sys"><span class="ts">00:00:01</span> [SYSTEM] RF base station online · listening on 915 MHz</div>
+            <div class="log-line ok"><span class="ts">00:00:02</span> [NET_SYNC] Three station nodes synchronized</div>
+          </div>
+        </div>
+        <p class="fine-print">Link activity, received signal strength and packet timing are simulated; no physical radio is connected.</p>
+      </section>
+
+      <aside id="controls-drawer" class="glass-panel mode-panel dashboard-panel" data-mode-panel="dashboard" aria-label="Simulation dashboard">
+        <div class="drawer-header"><div><span class="eyebrow">SIMULATION DASHBOARD</span><h2>Controls & readings</h2></div><button id="toggle-drawer-btn" class="icon-button" type="button" aria-label="Collapse dashboard">−</button></div>
+        <div class="dashboard-status" id="dashboard-status">
+          <div id="dashboard-status-zone" class="status-dot normal"></div><strong id="dashboard-status-text">NORMAL</strong><span class="sim-tag">SIMULATED</span>
+          <div class="legend-zones"><span class="l-zone normal">Normal <small>0.5–2.0 m</small></span><span class="l-zone alert">Alert <small>2.0–3.0 m</small></span><span class="l-zone warning">Warning <small>3.0–4.0 m</small></span><span class="l-zone critical">Critical <small>4.0–5.0 m</small></span></div>
+        </div>
+        <div class="drawer-tabs" role="tablist" aria-label="Dashboard sections">
+          <button class="drawer-tab active" role="tab" aria-selected="true" data-drawer-target="summary">Summary</button>
+          <button class="drawer-tab" role="tab" aria-selected="false" data-drawer-target="packets">Packet log</button>
+          <button class="drawer-tab" role="tab" aria-selected="false" data-drawer-target="scenarios">Scenarios</button>
+          <button class="drawer-tab" role="tab" aria-selected="false" data-drawer-target="export">Export</button>
+        </div>
+        <div class="drawer-body">
+          <section class="drawer-section active" data-drawer-panel="summary">
+            <span class="eyebrow">BASIN OVERVIEW</span>
+            <div class="summary-prediction"><div><small>Downstream arrival</small><strong><span id="dash-hours">--</span> h <span id="dash-mins">--</span> m</strong></div><div><small>Projected peak</small><strong><span id="dash-peak">1.40</span> m</strong></div></div>
+            <p class="fine-print">Values are illustrative outputs from the local hydrology simulation.</p>
+          </section>
+          <section class="drawer-section" data-drawer-panel="packets">
+            <span class="eyebrow">LIVE PACKET FEED</span><p>Open the Network tab to inspect packet details and RF controls.</p>
+          </section>
+          <section class="drawer-section" data-drawer-panel="scenarios">
+            <div class="control-section"><label class="section-label">LOAD A SCENARIO <span class="sim-tag">SIMULATED</span></label>
+              <div class="preset-grid">
+                <button class="preset-btn" data-scenario="normal" type="button"><span>Calm</span><small>Low rainfall</small></button>
+                <button class="preset-btn active" data-scenario="monsoon" type="button"><span>Monsoon</span><small>Persistent rain</small></button>
+                <button class="preset-btn" data-scenario="storm" type="button"><span>Typhoon</span><small>Heavy rainfall</small></button>
+                <button class="preset-btn" data-scenario="flashflood" type="button"><span>Flash flood</span><small>Intense rainfall</small></button>
+              </div>
+            </div>
+            <div class="control-section"><label class="section-label">RAINFALL INTENSITY <span class="sim-tag">SIMULATED</span></label>
+              <div class="slider-group"><div class="slider-title"><label for="slider-up-rain">Upstream catchment</label><span id="slider-up-val" class="highlight-val">30 mm/h</span></div><input type="range" id="slider-up-rain" min="0" max="100" step="1" value="30"><div class="slider-scale"><span>0</span><span>50</span><span>100 mm/h</span></div></div>
+              <div class="slider-group"><div class="slider-title"><label for="slider-mid-rain">Midstream basin</label><span id="slider-mid-val" class="highlight-val">12 mm/h</span></div><input type="range" id="slider-mid-rain" min="0" max="100" step="1" value="12"><div class="slider-scale"><span>0</span><span>50</span><span>100 mm/h</span></div></div>
+              <div class="slider-group"><div class="slider-title"><label for="slider-down-rain">Downstream plains</label><span id="slider-down-val" class="highlight-val">4 mm/h</span></div><input type="range" id="slider-down-rain" min="0" max="100" step="1" value="4"><div class="slider-scale"><span>0</span><span>50</span><span>100 mm/h</span></div></div>
+            </div>
+            <div class="control-section time-warp-buttons" aria-label="Simulation time scale" role="radiogroup">
+              <span class="section-label">TIME WARP</span>
+              <button class="time-btn active" role="radio" aria-checked="true" data-speed="1" type="button">1×</button><button class="time-btn" role="radio" aria-checked="false" data-speed="5" type="button">5×</button><button class="time-btn" role="radio" aria-checked="false" data-speed="15" type="button">15×</button><button class="time-btn" role="radio" aria-checked="false" data-speed="60" type="button">60×</button>
+            </div>
+          </section>
+          <section class="drawer-section" data-drawer-panel="export">
+            <span class="eyebrow">DEMO DATA</span><p>The displayed levels, rainfall, flow, packet counts, ETA and alert state are simulated.</p>
+            <button id="export-summary" class="secondary-button" type="button">Copy summary</button>
+            <p id="export-feedback" class="fine-print" aria-live="polite"></p>
+          </section>
+        </div>
+        <p class="fine-print dashboard-footnote">For demonstration and explanation only. Not an operational flood forecast.</p>
+      </aside>
+
+      <aside id="inspect-card" class="glass-panel inspect-card" aria-label="Selected component details" hidden>
+        <button id="inspect-close" class="icon-button inspect-close" type="button" aria-label="Close inspection">×</button>
+        <span class="eyebrow" id="inspect-eyebrow">COMPONENT INSPECT</span>
+        <h2 id="inspect-title">Select a component</h2>
+        <p id="inspect-description">Choose a station or click a labeled part in the scene.</p>
+        <ul id="inspect-specs" class="spec-list"></ul>
+        <button id="inspect-action" class="secondary-button" type="button">Focus camera</button>
+      </aside>
+
+      <div id="scene-tooltip" class="scene-tooltip hidden" role="tooltip"><strong id="tooltip-title">Station</strong><span id="tooltip-body">Details</span></div>
+    </main>
+
+    <footer id="timeline" class="glass-panel timeline-footer-bar" aria-label="Simulation timeline">
+      <div class="timeline-controls">
+        <button id="timeline-play" class="transport-button" type="button" aria-label="Play auto-advancing flood-rise forecast" title="Auto-advance through every forecast stage">▶</button>
+        <button id="timeline-restart" class="text-button" type="button">Restart</button>
+        <button id="stage-prev" class="text-button" type="button">← Prev</button>
+        <button id="stage-next" class="text-button" type="button">Next →</button>
+        <label class="scenario-select-label" for="timeline-scenario">Scenario</label>
+        <select id="timeline-scenario" aria-label="Select rainfall scenario"><option value="normal">Calm</option><option value="monsoon" selected>Monsoon</option><option value="storm">Typhoon</option><option value="flashflood">Flash flood</option></select>
+        <div class="timeline-speed" role="radiogroup" aria-label="Simulation speed">
+          <button class="time-btn active" role="radio" aria-checked="true" data-speed="1" type="button">1×</button><button class="time-btn" role="radio" aria-checked="false" data-speed="5" type="button">5×</button><button class="time-btn" role="radio" aria-checked="false" data-speed="15" type="button">15×</button><button class="time-btn" role="radio" aria-checked="false" data-speed="60" type="button">60×</button>
+        </div>
+      </div>
+      <div id="stage-track" class="stage-track" role="group" aria-label="Journey stages">
+        <button class="stage-stop active" type="button" data-stage="0" aria-label="Stage 1: Rainfall at upstream"><span class="stage-fill"></span><small>Rainfall</small></button>
+        <button class="stage-stop" type="button" data-stage="1" aria-label="Stage 2: Upstream level rises"><span class="stage-fill"></span><small>Rise</small></button>
+        <button class="stage-stop" type="button" data-stage="2" aria-label="Stage 3: LoRa packet to base station"><span class="stage-fill"></span><small>Packet</small></button>
+        <button class="stage-stop" type="button" data-stage="3" aria-label="Stage 4: Downstream arrival forecast"><span class="stage-fill"></span><small>Forecast</small></button>
+        <button class="stage-stop" type="button" data-stage="4" aria-label="Stage 5: Midstream crest"><span class="stage-fill"></span><small>Midstream</small></button>
+        <button class="stage-stop" type="button" data-stage="5" aria-label="Stage 6: Downstream level rises"><span class="stage-fill"></span><small>Rise</small></button>
+        <button class="stage-stop" type="button" data-stage="6" aria-label="Stage 7: Alert and siren"><span class="stage-fill"></span><small>Alert</small></button>
+        <button class="stage-stop" type="button" data-stage="7" aria-label="Stage 8: Office dashboard"><span class="stage-fill"></span><small>Office</small></button>
+      </div>
+      <span id="stage-live" class="sr-only" aria-live="polite">Stage 1 of 8: Rainfall at upstream</span>
+    </footer>
+
+    <section id="guide-panel" class="glass-panel guide-panel" aria-label="Guided presentation" hidden>
+      <div class="guide-head"><span class="eyebrow" id="guide-step">1 / 10</span><button id="guide-exit" class="text-button" type="button">Exit guide</button></div>
+      <h2 id="guide-title">Start with the river</h2><p id="guide-copy">Follow the measurements from the upstream catchment to the office receiver.</p>
+      <div class="guide-actions"><button id="guide-back" class="secondary-button" type="button">Back</button><button id="guide-next" class="primary-button" type="button">Next</button></div>
+      <button id="guide-resume" class="text-button" type="button" hidden>Resume guide</button>
+    </section>
+
+    <dialog id="settings-dialog" class="glass-panel settings-dialog">
+      <form method="dialog"><button class="icon-button settings-close" aria-label="Close settings">×</button></form>
+      <span class="eyebrow">PREFERENCES</span><h2>Presentation settings</h2>
+      <label class="switch-row"><span>Reduce motion</span><input type="checkbox" id="setting-reduced-motion"><span class="slider-toggle"></span></label>
+      <label class="switch-row"><span>Show scene labels</span><input type="checkbox" id="setting-labels" checked><span class="slider-toggle"></span></label>
+      <p class="fine-print">Preferences are saved in this browser when storage is available.</p>
+    </dialog>
+
+    <div id="sr-live" class="sr-only" aria-live="polite"></div>
+    <div class="simulation-note"><span class="sim-tag">SIMULATED</span> Illustrative readings and predictions; not for operational use.</div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
