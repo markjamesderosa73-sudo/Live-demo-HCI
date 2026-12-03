@@ -43,6 +43,31 @@ function ensureAudio() {
   }
 
   sirenPlaybackFailed = false;
+  if (state.maxAlert >= 2 || state.manualAlarm) {
+    playSirenTone();
+    return;
+  }
+
+  sirenAudio.muted = true;
+  const unlockPromise = sirenAudio.play();
+  if (!unlockPromise) {
+    sirenAudio.pause();
+    sirenAudio.currentTime = 0;
+    sirenAudio.muted = false;
+    return;
+  }
+
+  unlockPromise.then(() => {
+    sirenAudio.pause();
+    sirenAudio.currentTime = 0;
+    sirenAudio.muted = false;
+  }).catch((error) => {
+    sirenAudio.muted = false;
+    if (error.name !== 'AbortError') {
+      sirenPlaybackFailed = true;
+      console.error('Unable to unlock siren audio:', error);
+    }
+  });
 }
 
 function playSirenTone() {
